@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">Shows Fix Button only when an editable text field is focused and the on-screen keyboard is visible. Text is sent to Google Gemini only when you tap the button.</string>
+    <string name="keyboard_subtype">English (US)</string>
 </resources>

@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputType;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -43,8 +44,9 @@ public class MainActivity extends Activity {
         box.addView(heading);
 
         TextView intro = new TextView(this);
-        intro.setText("Choose how your messages should be corrected. Your selected mode "
-                + "is used by the floating button in other apps.");
+        intro.setText("Fix Button includes its own keyboard with a correction toolbar. "
+                + "It does not use Android Accessibility. Choose Fix Button as your keyboard "
+                + "to use Fix in apps such as Instagram and Snapchat.");
         intro.setTextSize(14);
         intro.setPadding(0, 0, 0, dp(18));
         box.addView(intro);
@@ -71,14 +73,15 @@ public class MainActivity extends Activity {
 
         TextView modeHelp = new TextView(this);
         modeHelp.setText("Normal keeps your wording. Rewrite improves sentence flow. "
-                + "Flirty makes suitable personal chats more playful without adding a new story.");
+                + "Flirty makes suitable personal chats more playful without adding new context. "
+                + "You can also change mode from the keyboard toolbar.");
         modeHelp.setTextSize(13);
         modeHelp.setPadding(0, dp(4), 0, dp(12));
         box.addView(modeHelp);
 
         EditText words = field(box, "Personal words and names (optional)",
                 prefs.getString("words", ""));
-        words.setHint("Example: Ayush, Kashish, preferred spellings or names");
+        words.setHint("Example: names and preferred spellings");
         words.setMinLines(2);
         words.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
 
@@ -95,19 +98,34 @@ public class MainActivity extends Activity {
         });
         box.addView(save);
 
-        Button enable = new Button(this);
-        enable.setText("Enable Fix Button");
-        enable.setOnClickListener(v ->
-                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        box.addView(enable);
+        Button enableKeyboard = new Button(this);
+        enableKeyboard.setText("Enable Fix Button keyboard");
+        enableKeyboard.setOnClickListener(v ->
+                startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));
+        box.addView(enableKeyboard);
 
-        TextView privacy = new TextView(this);
-        privacy.setText("Your text is sent to Google Gemini only when you tap the floating "
-                + "button. Password fields are excluded. Your API key is stored locally on "
-                + "this device.");
-        privacy.setTextSize(12);
-        privacy.setPadding(0, dp(14), 0, 0);
-        box.addView(privacy);
+        Button chooseKeyboard = new Button(this);
+        chooseKeyboard.setText("Switch to Fix Button keyboard");
+        chooseKeyboard.setOnClickListener(v -> {
+            InputMethodManager manager =
+                    (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (manager != null) manager.showInputMethodPicker();
+        });
+        box.addView(chooseKeyboard);
+
+        TextView usage = new TextView(this);
+        usage.setText("Setup\n1. Save your Gemini API key.\n"
+                + "2. Enable Fix Button keyboard in Android settings.\n"
+                + "3. Choose Fix Button from the keyboard picker.\n"
+                + "4. Open Instagram, Snapchat or another app and type normally.\n"
+                + "5. Tap Fix in the toolbar above the keys.\n\n"
+                + "The keyboard reads the current text only when you tap Fix. "
+                + "Fix is disabled in password fields. Android may show a system warning "
+                + "when enabling a third-party keyboard because keyboards can process "
+                + "the text you type.");
+        usage.setTextSize(14);
+        usage.setPadding(0, dp(18), 0, 0);
+        box.addView(usage);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
