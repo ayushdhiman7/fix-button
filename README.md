@@ -23,22 +23,20 @@ On Android apps that support `ACTION_PROCESS_TEXT`, select text and choose **Fix
 - **Rewrite:** Make the text more natural and fluent without changing its meaning.
 - **Flirty:** Make suitable personal chats more playful and subtly flirty without inventing extra context.
 
-## Floating Fix Button
+## Floating button
 
-1. Open Fix Button and tap **Enable floating Fix Button**.
-2. Allow Android's **Display over other apps** permission.
-3. Return to Fix Button and enable it. A small translucent round bubble appears above other apps.
-4. Drag the bubble to a convenient edge. Tap it to open Fix Button; copied text is pasted into the correction field automatically when available.
-5. Turn it off from the same button inside Fix Button or from its notification.
+1. Open Fix Button > Settings, save your Gemini key, then tap **Open Accessibility settings**.
+2. Turn on **Fix Button**. If Android shows **Restricted setting**, allow restricted settings from the app's info page first.
+3. Type in any app and tap the round button to correct the text in the same box.
 
-The bubble is a shortcut only. It does not read the text field in another app or automatically replace text. Copy the message first, tap the bubble, correct it, then paste the result back. Gboard remains your keyboard.
+The button shows only while a text box is focused and the keyboard is open. Some apps may not allow replacing text. Play Protect may block a direct install; install from a computer with `adb install`.
 
 ## Permissions and privacy
 
-- Uses Android's **Display over other apps** permission only for the floating shortcut. No Accessibility service.
+- Uses an Accessibility service for the floating button. No overlay permission.
 - No custom keyboard / input method service. Gboard remains your active keyboard.
-- The floating icon does not monitor other apps or capture their screen contents.
-- Text is sent to Google Gemini only when you tap **Fix my text** or invoke Fix Button from the text-selection action.
+- The service reads the focused text only when you tap the button, never from password fields.
+- Text is sent to Google Gemini only when you tap **Fix my text**, tap the floating button, or invoke Fix Button from the text-selection action.
 - The Gemini API key is stored locally in app preferences.
 - Avoid sending passwords, OTPs, banking details, or other sensitive information.
 

@@ -6,8 +6,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Build;
 import android.provider.Settings;
 import android.os.Bundle;
 import android.text.InputType;
@@ -40,8 +38,6 @@ public class MainActivity extends Activity {
     private View homeScreen;
     private View settingsScreen;
     private boolean showingSettings;
-    private Button floatingToggleButton;
-    private boolean pasteWhenFocused;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -51,73 +47,6 @@ public class MainActivity extends Activity {
         homeScreen = buildHome();
         settingsScreen = buildSettings(prefs);
         showHome();
-        updateFloatingButtonLabel();
-        handleFloatingOpen(getIntent());
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        updateFloatingButtonLabel();
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        handleFloatingOpen(intent);
-        if (pasteWhenFocused && hasWindowFocus()) pasteFromFloating();
-    }
-
-    // Android only lets an app read the clipboard once its window has focus.
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && pasteWhenFocused) pasteFromFloating();
-    }
-
-    private void handleFloatingOpen(Intent intent) {
-        if (!intent.getBooleanExtra("open_from_floating", false)) return;
-        intent.removeExtra("open_from_floating");
-        pasteWhenFocused = true;
-        showHome();
-    }
-
-    private void pasteFromFloating() {
-        pasteWhenFocused = false;
-        resultCard.setVisibility(View.GONE);
-        pasteClipboard();
-    }
-
-    private void toggleFloatingButton() {
-        if (FloatingBubbleService.isRunning()) {
-            stopService(new Intent(this, FloatingBubbleService.class));
-            setFloatingLabel(false);
-            return;
-        }
-        if (!Settings.canDrawOverlays(this)) {
-            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName())));
-            Toast.makeText(this, "Allow \u201cDisplay over other apps\u201d, then return and tap Enable.",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-        Intent service = new Intent(this, FloatingBubbleService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
-        else startService(service);
-        Toast.makeText(this, "Floating Fix Button enabled", Toast.LENGTH_SHORT).show();
-        // The service starts a moment later, so set the label directly
-        setFloatingLabel(true);
-    }
-
-    private void updateFloatingButtonLabel() {
-        setFloatingLabel(FloatingBubbleService.isRunning());
-    }
-
-    private void setFloatingLabel(boolean on) {
-        if (floatingToggleButton == null) return;
-        floatingToggleButton.setText(on
-                ? "Turn off floating button" : "Enable floating button");
     }
 
     private View buildHome() {
@@ -222,23 +151,28 @@ public class MainActivity extends Activity {
         box.addView(save, Ui.below(this, 16));
 
         LinearLayout floating = Ui.column(this, Ui.CARD, 18, 16);
-        floating.addView(Ui.text(this, "Floating shortcut", 18, Ui.INK, true));
-        floating.addView(Ui.text(this, "A small round button stays above other apps. Copy your "
-                + "message, then tap it to open Fix Button with the text pasted.",
+        floating.addView(Ui.text(this, "Floating button", 18, Ui.INK, true));
+        floating.addView(Ui.text(this, "A round button appears while you type. Tap it to "
+                + "correct the text in the same box. This needs Accessibility access: the app "
+                + "can see screen content, and sends the typed text to Google Gemini only when "
+                + "you tap. Password boxes are never read.",
                 15, Ui.MUTED, false), Ui.below(this, 8));
-        floatingToggleButton = Ui.button(this, "Enable floating button",
+        Button accessibility = Ui.button(this, "Open Accessibility settings",
                 Ui.CARD, Ui.INK, Ui.LINE);
-        floatingToggleButton.setOnClickListener(v -> toggleFloatingButton());
-        floating.addView(floatingToggleButton, Ui.below(this, 12));
+        accessibility.setOnClickListener(v -> {
+            saveSettings();
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        });
+        floating.addView(accessibility, Ui.below(this, 12));
         box.addView(floating, Ui.below(this, 16));
 
         LinearLayout help = Ui.column(this, Ui.CARD, 18, 16);
         help.addView(Ui.text(this, "How to use", 18, Ui.INK, true));
-        help.addView(Ui.text(this, "1. Copy your message in any app.\n"
-                + "2. Open Fix Button and tap Paste.\n"
-                + "3. Tap Fix my text, then Copy.", 15, Ui.INK, false), Ui.below(this, 8));
-        help.addView(Ui.text(this, "Or select text and choose Fix Button, where the app "
-                + "allows it.", 15, Ui.MUTED, false), Ui.below(this, 8));
+        help.addView(Ui.text(this, "1. Turn on Fix Button in Accessibility settings.\n"
+                + "2. Type in any app.\n"
+                + "3. Tap the round button.", 15, Ui.INK, false), Ui.below(this, 8));
+        help.addView(Ui.text(this, "If an app does not allow it, copy the text and use the "
+                + "home screen.", 15, Ui.MUTED, false), Ui.below(this, 8));
         box.addView(help, Ui.below(this, 16));
 
         box.addView(Ui.text(this, "Text is sent to Google Gemini only when you ask for a fix. "
