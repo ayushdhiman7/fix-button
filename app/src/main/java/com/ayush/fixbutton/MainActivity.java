@@ -225,6 +225,13 @@ public class MainActivity extends Activity {
         updateFloatingButtonLabel();
     }
 
+    private void updateFloatingButtonLabel() {
+        if (floatingToggleButton == null) return;
+        floatingToggleButton.setText(FloatingBubbleService.isRunning()
+                ? "Turn off floating Fix Button"
+                : "Enable floating Fix Button");
+    }
+
     private void fixText() {
         String original = input.getText().toString();
         if (original.trim().isEmpty()) {
