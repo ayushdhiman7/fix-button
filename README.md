@@ -23,11 +23,21 @@ On Android apps that support `ACTION_PROCESS_TEXT`, select text and choose **Fix
 - **Rewrite:** Make the text more natural and fluent without changing its meaning.
 - **Flirty:** Make suitable personal chats more playful and subtly flirty without inventing extra context.
 
+## Floating Fix Button
+
+1. Open Fix Button and tap **Enable floating Fix Button**.
+2. Allow Android's **Display over other apps** permission.
+3. Return to Fix Button and enable it. A small translucent ✦ bubble appears above other apps.
+4. Drag the bubble to a convenient edge. Tap it to open Fix Button; copied text is pasted into the correction field automatically when available.
+5. Turn it off from the same button inside Fix Button or from its notification.
+
+The bubble is a shortcut only. It does not read the text field in another app or automatically replace text. Copy the message first, tap the bubble, correct it, then paste the result back. Gboard remains your keyboard.
+
 ## Permissions and privacy
 
-- No Accessibility service or overlay permission.
+- Uses Android's **Display over other apps** permission only for the floating shortcut. No Accessibility service.
 - No custom keyboard / input method service. Gboard remains your active keyboard.
-- No ability to read or replace text in another app automatically. Use Android's supported text-selection action where available, or copy/paste.
+- The floating icon does not monitor other apps or capture their screen contents.
 - Text is sent to Google Gemini only when you tap **Fix my text** or invoke Fix Button from the text-selection action.
 - The Gemini API key is stored locally in app preferences.
 - Avoid sending passwords, OTPs, banking details, or other sensitive information.
