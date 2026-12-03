@@ -58,7 +58,7 @@ public class FloatingBubbleService extends Service {
         if (bubble != null || !Settings.canDrawOverlays(this)) return;
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         bubble = new TextView(this);
-        bubble.setText("✦");
+        bubble.setContentDescription("Open Fix Button");
         bubble.setTextSize(19);
         bubble.setTextColor(0xFFFFFFFF);
         bubble.setGravity(Gravity.CENTER);
@@ -130,7 +130,7 @@ public class FloatingBubbleService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL_ID)
                 .setContentTitle("Fix Button is ready")
-                .setContentText("Tap the floating ✦ icon to correct copied text.")
+                .setContentText("Tap the floating button to correct copied text.")
                 .setSmallIcon(android.R.drawable.ic_menu_edit)
                 .setContentIntent(content).setOngoing(true)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Turn off", stopAction)

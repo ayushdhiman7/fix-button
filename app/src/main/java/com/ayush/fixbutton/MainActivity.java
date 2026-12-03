@@ -15,6 +15,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -126,10 +127,9 @@ public class MainActivity extends Activity {
         TextView heading = Ui.text(this, "Fix Button", 28, Ui.INK, true);
         header.addView(heading, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        Button settings = Ui.button(this, "Settings", Ui.CARD, Ui.INK, 0);
-        settings.setTextSize(14);
+        ImageButton settings = iconButton(R.drawable.ic_settings, "Settings");
         settings.setOnClickListener(v -> showSettings());
-        header.addView(settings);
+        header.addView(settings, new LinearLayout.LayoutParams(dp(48), dp(48)));
         box.addView(header);
 
         LinearLayout modes = row();
@@ -192,10 +192,9 @@ public class MainActivity extends Activity {
         LinearLayout box = page();
 
         LinearLayout header = row();
-        Button back = Ui.button(this, "Back", Ui.CARD, Ui.INK, 0);
-        back.setTextSize(14);
+        ImageButton back = iconButton(R.drawable.ic_back, "Back");
         back.setOnClickListener(v -> closeSettings());
-        header.addView(back);
+        header.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
         TextView heading = Ui.text(this, "Settings", 24, Ui.INK, true);
         heading.setPadding(dp(12), 0, 0, 0);
         header.addView(heading);
@@ -224,7 +223,7 @@ public class MainActivity extends Activity {
 
         LinearLayout floating = Ui.column(this, Ui.CARD, 18, 16);
         floating.addView(Ui.text(this, "Floating shortcut", 18, Ui.INK, true));
-        floating.addView(Ui.text(this, "A small \u2726 icon stays above other apps. Copy your "
+        floating.addView(Ui.text(this, "A small round button stays above other apps. Copy your "
                 + "message, then tap it to open Fix Button with the text pasted.",
                 15, Ui.MUTED, false), Ui.below(this, 8));
         floatingToggleButton = Ui.button(this, "Enable floating button",
@@ -392,6 +391,14 @@ public class MainActivity extends Activity {
             if (MODE_VALUES[i].equalsIgnoreCase(mode)) return i;
         }
         return 0;
+    }
+
+    private ImageButton iconButton(int icon, String label) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(icon);
+        button.setContentDescription(label);
+        button.setBackground(Ui.shape(this, Ui.CARD, 24));
+        return button;
     }
 
     private LinearLayout page() {

@@ -27,7 +27,7 @@ On Android apps that support `ACTION_PROCESS_TEXT`, select text and choose **Fix
 
 1. Open Fix Button and tap **Enable floating Fix Button**.
 2. Allow Android's **Display over other apps** permission.
-3. Return to Fix Button and enable it. A small translucent ✦ bubble appears above other apps.
+3. Return to Fix Button and enable it. A small translucent round bubble appears above other apps.
 4. Drag the bubble to a convenient edge. Tap it to open Fix Button; copied text is pasted into the correction field automatically when available.
 5. Turn it off from the same button inside Fix Button or from its notification.
 
