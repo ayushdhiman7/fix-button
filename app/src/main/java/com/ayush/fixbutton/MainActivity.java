@@ -1,10 +1,8 @@
 package com.ayush.fixbutton;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.InputType;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -43,8 +41,8 @@ public class MainActivity extends Activity {
         box.addView(heading);
 
         TextView intro = new TextView(this);
-        intro.setText("Choose how your messages should be corrected. Your selected mode "
-                + "is used by the floating button in other apps.");
+        intro.setText("Correct selected text in other apps without Accessibility access. "
+                + "Select text, tap the selection menu's More option, then choose Fix Button.");
         intro.setTextSize(14);
         intro.setPadding(0, 0, 0, dp(18));
         box.addView(intro);
@@ -71,14 +69,14 @@ public class MainActivity extends Activity {
 
         TextView modeHelp = new TextView(this);
         modeHelp.setText("Normal keeps your wording. Rewrite improves sentence flow. "
-                + "Flirty makes suitable personal chats more playful without adding a new story.");
+                + "Flirty makes suitable personal chats more playful without adding new context.");
         modeHelp.setTextSize(13);
         modeHelp.setPadding(0, dp(4), 0, dp(12));
         box.addView(modeHelp);
 
         EditText words = field(box, "Personal words and names (optional)",
                 prefs.getString("words", ""));
-        words.setHint("Example: Ayush, Kashish, preferred spellings or names");
+        words.setHint("Example: names and preferred spellings");
         words.setMinLines(2);
         words.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
 
@@ -95,19 +93,16 @@ public class MainActivity extends Activity {
         });
         box.addView(save);
 
-        Button enable = new Button(this);
-        enable.setText("Enable Fix Button");
-        enable.setOnClickListener(v ->
-                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        box.addView(enable);
-
-        TextView privacy = new TextView(this);
-        privacy.setText("Your text is sent to Google Gemini only when you tap the floating "
-                + "button. Password fields are excluded. Your API key is stored locally on "
-                + "this device.");
-        privacy.setTextSize(12);
-        privacy.setPadding(0, dp(14), 0, 0);
-        box.addView(privacy);
+        TextView usage = new TextView(this);
+        usage.setText("How to use\n1. Select the text you want to correct.\n"
+                + "2. Tap More (⋮) in the text-selection menu.\n"
+                + "3. Choose Fix Button.\n"
+                + "4. The corrected text replaces your selection.\n\n"
+                + "No Accessibility permission or keyboard replacement is needed. "
+                + "Some apps do not expose text-selection actions.");
+        usage.setTextSize(14);
+        usage.setPadding(0, dp(18), 0, 0);
+        box.addView(usage);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);

@@ -1,53 +1,49 @@
 # Fix Button
 
-An Android accessibility overlay that helps correct messages in the text field you are using.
+An Android text-correction app for English, Roman Hindi (Hinglish), and mixed Hindi-English.
 
-## Features
+## How to use — no Accessibility permission
 
-- **Normal:** Corrects spelling, grammar and punctuation while preserving your words and tone.
-- **Rewrite:** Makes the message more natural and fluent without changing its meaning.
-- **Flirty:** Makes suitable personal chats more playful and subtly flirty without inventing extra context.
-- Understands English, Roman Hindi (Hinglish), and mixed Hindi-English, including phonetic chat spellings such as `ap`, `rha`, `bhr`, and `bjh`.
-- Shows the floating Fix Button only when an editable, non-password field is focused and an input-method (keyboard) window is visible.
-- Checks that the original text and focused field have not changed before replacing anything.
+1. Install Fix Button and save your Gemini API key and preferred mode.
+2. In WhatsApp, Instagram, Messages, or another app, select the text you want to correct.
+3. Open the text-selection menu's **More** option.
+4. Choose **Fix Button**.
+5. Fix Button sends the selected text to Gemini and returns the corrected text to replace the selection.
+
+This uses Android's `ACTION_PROCESS_TEXT` intent. It does not require an Accessibility service, floating overlay permission, or replacing your current keyboard.
+
+Some apps do not expose Android text-selection actions. In those apps, this integration may not appear.
+
+## Modes
+
+- **Normal:** Correct spelling, grammar, punctuation and Roman-Hindi phonetic typos while preserving the original meaning and tone.
+- **Rewrite:** Make the text more natural and fluent without changing its meaning.
+- **Flirty:** Make suitable personal chats more playful and subtly flirty without inventing extra context.
+
+## Hinglish support
+
+The correction prompt understands Roman Hindi/Hinglish, mixed Hindi-English, and common phonetic typing patterns such as `ap`, `rha`, `bhr`, `bjh`, and context-dependent mistakes across whole phrases.
+
+Example:
+
+Input:
+```
+ya ap chela jao 7 bjh jye ga mera ko log rha hai
+```
+
+Expected Normal correction:
+```
+Yaar, aap chale jao. 7 baj jayenge, mujhe late ho raha hai.
+```
 
 ## Build
 
 - Open this folder in Android Studio and use **Build > Build APK**.
 - Or push to GitHub and run **Actions > Build APK** to download the `FixButton-apk` artifact.
 
-## Set up on your phone
-
-1. Install the APK.
-2. Open Fix Button and paste your Gemini API key.
-3. Choose **Normal**, **Rewrite**, or **Flirty**.
-4. Optionally add names or preferred spellings.
-5. Tap **Save settings**.
-6. Tap **Enable Fix Button** and enable the accessibility service.
-7. Open WhatsApp, Instagram, or another app, tap a text field and open the keyboard. The floating button should appear while the keyboard is visible.
-
-If Android shows **Restricted setting**, open phone Settings > Apps > Fix Button > menu > Allow restricted settings, then enable the accessibility service.
-
-## Hinglish example
-
-Input:
-
-```
-ya ap chela jao 7 bjh jye ga mera ko log rha hai
-```
-
-Expected correction:
-
-```
-Yaar, aap chale jao. 7 baj jayenge, mujhe late ho raha hai.
-```
-
-The exact wording can vary by context and selected mode.
-
 ## Privacy
 
-- Text is sent to Google Gemini only after you tap the floating button.
-- Password fields are excluded.
-- The Gemini API key is stored in the app's local SharedPreferences on your device.
-- Do not use the app on OTPs, banking details, passwords, or other sensitive text.
-- Accessibility access is required so the app can identify the focused input field and replace its text.
+- Text is sent to Google Gemini only after you select text and choose Fix Button.
+- The app does not use Accessibility access to inspect other apps.
+- The Gemini API key is stored in the app's local SharedPreferences.
+- Do not use it to process passwords, OTPs, banking details, or other sensitive text.
