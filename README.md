@@ -1,34 +1,36 @@
 # Fix Button
 
-An Android keyboard with an AI correction toolbar for English, Roman Hindi (Hinglish), and mixed Hindi-English.
+An AI writing companion for Gboard. Keep using your preferred keyboard while Fix Button corrects English, Roman Hindi (Hinglish), and mixed Hindi-English messages.
 
-## Use in Instagram, Snapchat, WhatsApp and other apps
+## Use with Gboard
 
-1. Open Fix Button and save your Gemini API key.
-2. Tap **Enable Fix Button keyboard** and enable it in Android's keyboard settings.
-3. Tap **Switch to Fix Button keyboard** and select it.
-4. Open an app and tap a text field.
-5. Type normally, then tap **Fix** in the toolbar above the keys.
-6. Choose Normal, Rewrite, or Flirty from the mode selector.
+1. Keep Gboard selected as your phone's keyboard. Fix Button does not ask you to switch keyboards.
+2. Type a message in Instagram, Snapchat, WhatsApp, or another app.
+3. Select and copy the message.
+4. Open Fix Button and tap **Paste from clipboard**.
+5. Choose **Normal**, **Rewrite**, or **Flirty**, then tap **Fix my text**.
+6. Tap **Copy result**, return to the original app, and paste the corrected message.
 
-Fix Button is a keyboard (IME), not an Accessibility service. It does not need Accessibility permission or an overlay permission. You can switch back to Gboard at any time through the keyboard picker.
+You can also type or edit the message directly inside Fix Button. The app includes a Share action for the corrected result.
+
+### Quick text-selection action
+
+On Android apps that support `ACTION_PROCESS_TEXT`, select text and choose **Fix Button** from the text-selection menu. Android returns the corrected text to the selected field. Some apps, including certain versions or screens in Instagram and Snapchat, may not expose this action; use copy/paste in those apps.
 
 ## Modes
 
-- **Normal:** Correct spelling, grammar, punctuation and Roman-Hindi phonetic typos while preserving the original meaning and tone.
+- **Normal:** Correct spelling, grammar, punctuation, and Roman-Hindi phonetic typos while preserving the original meaning and tone.
 - **Rewrite:** Make the text more natural and fluent without changing its meaning.
 - **Flirty:** Make suitable personal chats more playful and subtly flirty without inventing extra context.
 
-## Privacy and secure fields
+## Permissions and privacy
 
-- The keyboard reads the current field's text only after you tap **Fix**.
-- It sends that text to Google Gemini to generate the correction.
-- Fix is disabled for password and numeric-password fields.
-- The app does not declare or register an Accessibility service.
+- No Accessibility service or overlay permission.
+- No custom keyboard / input method service. Gboard remains your active keyboard.
+- No ability to read or replace text in another app automatically. Use Android's supported text-selection action where available, or copy/paste.
+- Text is sent to Google Gemini only when you tap **Fix my text** or invoke Fix Button from the text-selection action.
 - The Gemini API key is stored locally in app preferences.
-- Do not use the feature on OTPs, banking details, passwords, or other sensitive content.
-
-Android displays a system warning when enabling third-party keyboards because an input method can process text entered into fields. Enable only keyboards you trust.
+- Avoid sending passwords, OTPs, banking details, or other sensitive information.
 
 ## Build
 
