@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">Not used. Fix Button now processes selected text using Android's text-selection action and does not require Accessibility access.</string>
+    <string name="service_description">Fix Button uses Android text selection actions. Accessibility access is not used.</string>
 </resources>
