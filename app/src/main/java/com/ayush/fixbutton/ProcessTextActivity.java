@@ -7,7 +7,9 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -43,7 +45,7 @@ public class ProcessTextActivity extends Activity {
         String words = prefs.getString("words", "");
         String mode = prefs.getString("mode", Gemini.MODE_NORMAL);
 
-        showLoading();
+        showLoading(original);
 
         Thread worker = new Thread(() -> {
             try {
@@ -59,26 +61,41 @@ public class ProcessTextActivity extends Activity {
         worker.start();
     }
 
-    private void showLoading() {
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER);
-        int padding = dp(28);
-        content.setPadding(padding, padding, padding, padding);
+    private void showLoading(String original) {
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setGravity(Gravity.BOTTOM);
+        screen.setBackgroundColor(0x99000000);
+        screen.setFitsSystemWindows(true);
 
-        ProgressBar progress = new ProgressBar(this);
-        content.addView(progress);
+        LinearLayout sheet = Ui.column(this, Ui.GROUND, 28, 20);
+        sheet.addView(Ui.text(this, "Fixing your text\u2026", 22, Ui.INK, true));
 
-        TextView message = new TextView(this);
-        message.setText("Fixing your text…");
-        message.setTextSize(16);
-        message.setPadding(0, dp(16), 0, 0);
-        content.addView(message);
+        TextView preview = Ui.text(this, original, 16, Ui.MUTED, false);
+        preview.setMaxLines(4);
+        preview.setEllipsize(TextUtils.TruncateAt.END);
+        preview.setBackground(Ui.shape(this, Ui.CARD, 16));
+        preview.setPadding(dp(14), dp(14), dp(14), dp(14));
+        sheet.addView(preview, Ui.below(this, 14));
 
-        setContentView(content);
+        ProgressBar progress = new ProgressBar(this, null,
+                android.R.attr.progressBarStyleHorizontal);
+        progress.setIndeterminate(true);
+        sheet.addView(progress, Ui.below(this, 10));
+
+        Button cancel = Ui.button(this, "Cancel", Ui.GROUND, Ui.INK, Ui.INK);
+        cancel.setOnClickListener(v -> {
+            setResult(Activity.RESULT_CANCELED);
+            finish();
+        });
+        sheet.addView(cancel, Ui.below(this, 10));
+
+        screen.addView(sheet, Ui.below(this, 0));
+        setContentView(screen);
     }
 
     private void returnText(String fixed) {
+        if (isFinishing() || isDestroyed()) return;
         Intent result = new Intent();
         result.putExtra(Intent.EXTRA_PROCESS_TEXT, fixed);
         setResult(Activity.RESULT_OK, result);
@@ -86,6 +103,7 @@ public class ProcessTextActivity extends Activity {
     }
 
     private void showError(String message) {
+        if (isFinishing() || isDestroyed()) return;
         new AlertDialog.Builder(this)
                 .setTitle("Fix Button")
                 .setMessage(message)

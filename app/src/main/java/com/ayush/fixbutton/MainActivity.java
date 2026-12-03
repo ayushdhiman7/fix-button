@@ -5,19 +5,17 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.os.Build;
 import android.provider.Settings;
+import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
-import android.widget.ArrayAdapter;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,211 +23,199 @@ public class MainActivity extends Activity {
     private static final String[] MODE_VALUES = {
             Gemini.MODE_NORMAL, Gemini.MODE_REWRITE, Gemini.MODE_FLIRTY
     };
-    private static final String[] MODE_LABELS = {
-            "Normal — Fix spelling and grammar",
-            "Rewrite — Make it sound natural",
-            "Flirty — Playful and subtly flirty"
-    };
+    private static final String[] MODE_LABELS = { "Normal", "Rewrite", "Flirty" };
+
+    private final Button[] modeButtons = new Button[MODE_VALUES.length];
+    private int selectedMode;
 
     private EditText input;
     private EditText key;
     private EditText model;
     private EditText words;
-    private Spinner modeSpinner;
     private Button fixButton;
-    private TextView resultTitle;
+    private LinearLayout resultCard;
     private EditText result;
-    private Button copyButton;
-    private Button shareButton;
-    private Button floatingToggleButton;
+    private View homeScreen;
+    private View settingsScreen;
+    private boolean showingSettings;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         SharedPreferences prefs = getSharedPreferences("fix", MODE_PRIVATE);
+        selectedMode = indexForMode(prefs.getString("mode", Gemini.MODE_NORMAL));
+        homeScreen = buildHome();
+        settingsScreen = buildSettings(prefs);
+        showHome();
+    }
 
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int padding = dp(20);
-        box.setPadding(padding, padding, padding, padding);
+    private View buildHome() {
+        LinearLayout box = page();
 
-        TextView heading = new TextView(this);
-        heading.setText("Fix Button");
-        heading.setTextSize(28);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        box.addView(heading);
+        LinearLayout header = row();
+        TextView heading = Ui.text(this, "Fix Button", 28, Ui.INK, true);
+        header.addView(heading, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        ImageButton settings = iconButton(R.drawable.ic_settings, "Settings");
+        settings.setOnClickListener(v -> showSettings());
+        header.addView(settings, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        box.addView(header);
 
-        TextView intro = new TextView(this);
-        intro.setText("Your AI writing companion for Gboard. Keep using Gboard exactly as you do now — no keyboard switching and no Accessibility permission.");
-        intro.setTextSize(14);
-        intro.setPadding(0, dp(6), 0, dp(18));
-        box.addView(intro);
+        LinearLayout modes = row();
+        modes.setBackground(Ui.shape(this, Ui.TRACK, 14));
+        modes.setPadding(dp(4), dp(4), dp(4), dp(4));
+        for (int i = 0; i < MODE_LABELS.length; i++) {
+            final int index = i;
+            Button mode = Ui.button(this, MODE_LABELS[i], Ui.TRACK, Ui.INK, 0);
+            mode.setTextSize(14);
+            mode.setOnClickListener(v -> selectMode(index));
+            modeButtons[i] = mode;
+            modes.addView(mode, new LinearLayout.LayoutParams(0, dp(48), 1));
+        }
+        box.addView(modes, Ui.below(this, 16));
+        styleModes();
 
-        floatingToggleButton = new Button(this);
-        floatingToggleButton.setText("Enable floating Fix Button");
-        floatingToggleButton.setOnClickListener(v -> toggleFloatingButton());
-        box.addView(floatingToggleButton);
-
-        TextView floatingHelp = new TextView(this);
-        floatingHelp.setText("A small, translucent ✦ icon can stay above other apps. Drag it anywhere and tap it to open Fix Button with your copied text. This needs the Android “Display over other apps” permission — not Accessibility.");
-        floatingHelp.setTextSize(12);
-        floatingHelp.setPadding(0, dp(2), 0, dp(10));
-        box.addView(floatingHelp);
-
-        TextView inputTitle = sectionTitle("Your message");
-        box.addView(inputTitle);
-
-        input = new EditText(this);
-        input.setHint("Paste or type your English / Hinglish message here…");
-        input.setMinLines(4);
-        input.setMaxLines(8);
-        input.setGravity(Gravity.TOP | Gravity.START);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        box.addView(input);
-
-        Button paste = new Button(this);
-        paste.setText("Paste from clipboard");
+        LinearLayout messageCard = Ui.column(this, Ui.CARD, 18, 16);
+        messageCard.addView(Ui.text(this, "Your message", 13, Ui.MUTED, true));
+        input = area("Type or paste your message", 4);
+        input.setBackground(null);
+        input.setPadding(0, dp(8), 0, dp(8));
+        messageCard.addView(input, Ui.below(this, 0));
+        Button paste = Ui.button(this, "Paste", Ui.CARD, Ui.INK, Ui.LINE);
+        paste.setTextSize(14);
         paste.setOnClickListener(v -> pasteClipboard());
-        box.addView(paste);
+        LinearLayout.LayoutParams end = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        end.gravity = Gravity.END;
+        messageCard.addView(paste, end);
+        box.addView(messageCard, Ui.below(this, 16));
 
-        box.addView(sectionTitle("Correction mode"));
-        modeSpinner = new Spinner(this);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, MODE_LABELS);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        modeSpinner.setAdapter(adapter);
-        modeSpinner.setSelection(indexForMode(prefs.getString("mode", Gemini.MODE_NORMAL)));
-        box.addView(modeSpinner);
-
-        TextView modeHelp = new TextView(this);
-        modeHelp.setText("Normal keeps your wording. Rewrite improves flow. Flirty makes suitable personal chats more playful.");
-        modeHelp.setTextSize(12);
-        modeHelp.setPadding(0, dp(4), 0, dp(8));
-        box.addView(modeHelp);
-
-        fixButton = new Button(this);
-        fixButton.setText("Fix my text");
+        fixButton = Ui.button(this, "Fix my text", Ui.ACCENT, Ui.CARD, 0);
         fixButton.setOnClickListener(v -> fixText());
-        box.addView(fixButton);
+        box.addView(fixButton, Ui.below(this, 16));
 
-        resultTitle = sectionTitle("Corrected message");
-        resultTitle.setVisibility(TextView.GONE);
-        box.addView(resultTitle);
+        resultCard = Ui.column(this, Ui.TINT, 18, 16);
+        resultCard.addView(Ui.text(this, "Corrected", 13, Ui.ACCENT, true));
+        result = area("Your corrected message", 2);
+        result.setBackground(null);
+        result.setPadding(0, dp(8), 0, dp(12));
+        resultCard.addView(result, Ui.below(this, 0));
+        LinearLayout actions = row();
+        Button copy = Ui.button(this, "Copy", Ui.INK, Ui.CARD, 0);
+        copy.setOnClickListener(v -> copyResult());
+        actions.addView(copy, new LinearLayout.LayoutParams(0, dp(48), 1));
+        Button share = Ui.button(this, "Share", Ui.TINT, Ui.INK, Ui.INK);
+        share.setOnClickListener(v -> shareResult());
+        LinearLayout.LayoutParams shareParams = new LinearLayout.LayoutParams(0, dp(48), 1);
+        shareParams.leftMargin = dp(10);
+        actions.addView(share, shareParams);
+        resultCard.addView(actions);
+        resultCard.setVisibility(View.GONE);
+        box.addView(resultCard, Ui.below(this, 16));
 
-        result = new EditText(this);
-        result.setHint("Your corrected message will appear here.");
-        result.setMinLines(3);
-        result.setMaxLines(8);
-        result.setGravity(Gravity.TOP | Gravity.START);
-        result.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        result.setVisibility(EditText.GONE);
-        box.addView(result);
+        return scroll(box);
+    }
 
-        LinearLayout actions = new LinearLayout(this);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        copyButton = new Button(this);
-        copyButton.setText("Copy result");
-        copyButton.setOnClickListener(v -> copyResult());
-        copyButton.setVisibility(Button.GONE);
-        actions.addView(copyButton, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+    private View buildSettings(SharedPreferences prefs) {
+        LinearLayout box = page();
 
-        shareButton = new Button(this);
-        shareButton.setText("Share");
-        shareButton.setOnClickListener(v -> shareResult());
-        shareButton.setVisibility(Button.GONE);
-        actions.addView(shareButton, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        box.addView(actions);
+        LinearLayout header = row();
+        ImageButton back = iconButton(R.drawable.ic_back, "Back");
+        back.setOnClickListener(v -> closeSettings());
+        header.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView heading = Ui.text(this, "Settings", 24, Ui.INK, true);
+        heading.setPadding(dp(12), 0, 0, 0);
+        header.addView(heading);
+        box.addView(header);
 
-        TextView setupTitle = sectionTitle("Settings");
-        setupTitle.setPadding(0, dp(20), 0, 0);
-        box.addView(setupTitle);
-
-        key = field(box, "Gemini API key", prefs.getString("key", ""));
+        LinearLayout card = Ui.column(this, Ui.CARD, 18, 16);
+        key = field(card, "Gemini API key", "Paste your key", prefs.getString("key", ""));
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-
-        model = field(box, "Gemini model", prefs.getString("model", Gemini.DEFAULT_MODEL));
-        model.setSingleLine(true);
-
-        words = field(box, "Personal words and names (optional)",
+        model = field(card, "Model", Gemini.DEFAULT_MODEL,
+                prefs.getString("model", Gemini.DEFAULT_MODEL));
+        words = field(card, "My words and names", "Names and preferred spellings",
                 prefs.getString("words", ""));
-        words.setHint("Example: names and preferred spellings");
-        words.setMinLines(2);
+        words.setSingleLine(false);
+        words.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        words.setMinLines(3);
         words.setGravity(Gravity.TOP | Gravity.START);
+        box.addView(card, Ui.below(this, 16));
 
-        Button save = new Button(this);
-        save.setText("Save settings");
-        save.setOnClickListener(v -> saveSettings());
-        box.addView(save);
+        Button save = Ui.button(this, "Save", Ui.ACCENT, Ui.CARD, 0);
+        save.setOnClickListener(v -> {
+            saveSettings();
+            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+            showHome();
+        });
+        box.addView(save, Ui.below(this, 16));
 
-        TextView usage = new TextView(this);
-        usage.setText("How to use with Gboard\n"
-                + "1. Type a message in any app using Gboard.\n"
-                + "2. Select and copy the message.\n"
-                + "3. Open Fix Button and tap Paste from clipboard.\n"
-                + "4. Choose a mode and tap Fix my text.\n"
-                + "5. Tap Copy result, return to your app, and paste.\n\n"
-                + "Tip: In apps that support Android text actions, select text and look for Fix Button in the selection menu. It can correct the selected text without leaving the app. Instagram and Snapchat may not show this action.\n\n"
-                + "Your text is sent to Google Gemini only when you tap Fix. The app does not read what you type in other apps.");
-        usage.setTextSize(13);
-        usage.setPadding(0, dp(16), 0, dp(8));
-        box.addView(usage);
+        LinearLayout floating = Ui.column(this, Ui.CARD, 18, 16);
+        floating.addView(Ui.text(this, "Floating button", 18, Ui.INK, true));
+        floating.addView(Ui.text(this, "A round button appears while you type. Tap it to "
+                + "correct the text in the same box. This needs Accessibility access: the app "
+                + "can see screen content, and sends the typed text to Google Gemini only when "
+                + "you tap. Password boxes are never read.",
+                15, Ui.MUTED, false), Ui.below(this, 8));
+        Button accessibility = Ui.button(this, "Open Accessibility settings",
+                Ui.CARD, Ui.INK, Ui.LINE);
+        accessibility.setOnClickListener(v -> {
+            saveSettings();
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        });
+        floating.addView(accessibility, Ui.below(this, 12));
+        box.addView(floating, Ui.below(this, 16));
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.addView(box);
-        setContentView(scroll);
-        updateFloatingButtonLabel();
-        if (getIntent().getBooleanExtra("open_from_floating", false)) {
-            pasteClipboard();
-            getIntent().removeExtra("open_from_floating");
-        }
+        LinearLayout help = Ui.column(this, Ui.CARD, 18, 16);
+        help.addView(Ui.text(this, "How to use", 18, Ui.INK, true));
+        help.addView(Ui.text(this, "1. Turn on Fix Button in Accessibility settings.\n"
+                + "2. Type in any app.\n"
+                + "3. Tap the round button.", 15, Ui.INK, false), Ui.below(this, 8));
+        help.addView(Ui.text(this, "If an app does not allow it, copy the text and use the "
+                + "home screen.", 15, Ui.MUTED, false), Ui.below(this, 8));
+        box.addView(help, Ui.below(this, 16));
+
+        box.addView(Ui.text(this, "Text is sent to Google Gemini only when you ask for a fix. "
+                + "Do not send passwords, OTPs or bank details.", 13, Ui.MUTED, false),
+                Ui.below(this, 16));
+
+        return scroll(box);
+    }
+
+    private void showHome() {
+        showingSettings = false;
+        setContentView(homeScreen);
+    }
+
+    private void showSettings() {
+        showingSettings = true;
+        setContentView(settingsScreen);
+    }
+
+    private void closeSettings() {
+        saveSettings();
+        showHome();
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        updateFloatingButtonLabel();
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (showingSettings) closeSettings();
+        else super.onBackPressed();
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        if (intent.getBooleanExtra("open_from_floating", false)) {
-            pasteClipboard();
-            intent.removeExtra("open_from_floating");
-        }
-        updateFloatingButtonLabel();
+    private void selectMode(int index) {
+        selectedMode = index;
+        styleModes();
+        saveSettings();
     }
 
-    private void toggleFloatingButton() {
-        if (FloatingBubbleService.isRunning()) {
-            stopService(new Intent(this, FloatingBubbleService.class));
-            updateFloatingButtonLabel();
-            return;
+    private void styleModes() {
+        for (int i = 0; i < modeButtons.length; i++) {
+            boolean on = i == selectedMode;
+            modeButtons[i].setBackground(Ui.shape(this, on ? Ui.CARD : Ui.TRACK, 10));
+            modeButtons[i].setSelected(on);
         }
-        if (!Settings.canDrawOverlays(this)) {
-            Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName()));
-            startActivity(permission);
-            Toast.makeText(this, "Allow “Display over other apps”, then return and tap Enable.", Toast.LENGTH_LONG).show();
-            return;
-        }
-        Intent service = new Intent(this, FloatingBubbleService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
-        else startService(service);
-        Toast.makeText(this, "Floating Fix Button enabled", Toast.LENGTH_SHORT).show();
-        updateFloatingButtonLabel();
-    }
-
-    private void updateFloatingButtonLabel() {
-        if (floatingToggleButton == null) return;
-        floatingToggleButton.setText(FloatingBubbleService.isRunning()
-                ? "Turn off floating Fix Button"
-                : "Enable floating Fix Button");
     }
 
     private void fixText() {
@@ -241,6 +227,7 @@ public class MainActivity extends Activity {
         saveSettings();
         String apiKey = key.getText().toString().trim();
         if (apiKey.isEmpty()) {
+            showSettings();
             key.setError("Add your Gemini API key first");
             key.requestFocus();
             return;
@@ -248,25 +235,19 @@ public class MainActivity extends Activity {
 
         String selectedModel = model.getText().toString().trim();
         String personalWords = words.getText().toString().trim();
-        String selectedMode = MODE_VALUES[modeSpinner.getSelectedItemPosition()];
+        String mode = MODE_VALUES[selectedMode];
 
         fixButton.setEnabled(false);
         fixButton.setText("Fixing…");
-        resultTitle.setVisibility(TextView.GONE);
-        result.setVisibility(EditText.GONE);
-        copyButton.setVisibility(Button.GONE);
-        shareButton.setVisibility(Button.GONE);
+        resultCard.setVisibility(View.GONE);
 
         Thread worker = new Thread(() -> {
             try {
                 String fixed = Gemini.fix(apiKey, selectedModel, personalWords,
-                        selectedMode, original);
+                        mode, original);
                 runOnUiThread(() -> {
                     result.setText(fixed);
-                    resultTitle.setVisibility(TextView.VISIBLE);
-                    result.setVisibility(EditText.VISIBLE);
-                    copyButton.setVisibility(Button.VISIBLE);
-                    shareButton.setVisibility(Button.VISIBLE);
+                    resultCard.setVisibility(View.VISIBLE);
                     fixButton.setEnabled(true);
                     fixButton.setText("Fix my text");
                 });
@@ -335,7 +316,7 @@ public class MainActivity extends Activity {
                 .putString("key", key.getText().toString().trim())
                 .putString("model", model.getText().toString().trim())
                 .putString("words", words.getText().toString().trim())
-                .putString("mode", MODE_VALUES[modeSpinner.getSelectedItemPosition()])
+                .putString("mode", MODE_VALUES[selectedMode])
                 .apply();
     }
 
@@ -346,23 +327,70 @@ public class MainActivity extends Activity {
         return 0;
     }
 
-    private TextView sectionTitle(String text) {
-        TextView title = new TextView(this);
-        title.setText(text);
-        title.setTextSize(16);
-        title.setPadding(0, dp(12), 0, dp(4));
-        return title;
+    private ImageButton iconButton(int icon, String label) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(icon);
+        button.setContentDescription(label);
+        button.setBackground(Ui.shape(this, Ui.CARD, 24));
+        return button;
     }
 
-    private EditText field(LinearLayout box, String label, String value) {
-        box.addView(sectionTitle(label));
+    private LinearLayout page() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(24), dp(20), dp(24));
+        return box;
+    }
+
+    private LinearLayout row() {
+        LinearLayout line = new LinearLayout(this);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        return line;
+    }
+
+    private ScrollView scroll(View content) {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.GROUND);
+        scroll.setFitsSystemWindows(true);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+        return scroll;
+    }
+
+    private EditText area(String hint, int minLines) {
         EditText edit = new EditText(this);
+        edit.setHint(hint);
+        edit.setTextSize(17);
+        edit.setTextColor(Ui.INK);
+        edit.setHintTextColor(Ui.MUTED);
+        edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        edit.setMinLines(minLines);
+        edit.setMaxLines(8);
+        edit.setGravity(Gravity.TOP | Gravity.START);
+        return edit;
+    }
+
+    private EditText field(LinearLayout card, String label, String hint, String value) {
+        card.addView(Ui.text(this, label, 13, Ui.MUTED, true),
+                Ui.below(this, card.getChildCount() == 0 ? 0 : 16));
+        EditText edit = new EditText(this);
+        edit.setSingleLine(true);
+        edit.setHint(hint);
         edit.setText(value);
-        box.addView(edit);
+        edit.setTextSize(16);
+        edit.setTextColor(Ui.INK);
+        edit.setHintTextColor(Ui.MUTED);
+        android.graphics.drawable.GradientDrawable border = Ui.shape(this, Ui.CARD, 12);
+        border.setStroke(dp(1), Ui.LINE);
+        edit.setBackground(border);
+        edit.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.addView(edit, Ui.below(this, 6));
         return edit;
     }
 
     private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+        return Ui.dp(this, value);
     }
 }
