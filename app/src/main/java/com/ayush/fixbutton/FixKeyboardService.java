@@ -87,7 +87,7 @@ public class FixKeyboardService extends InputMethodService {
 
         fixButton = new Button(this);
         fixButton.setText("Fix  ✨");
-        fixButton.setTextAllCaps(false);
+        fixButton.setAllCaps(false);
         fixButton.setTextSize(14);
         fixButton.setTypeface(Typeface.DEFAULT_BOLD);
         fixButton.setTextColor(Color.WHITE);
