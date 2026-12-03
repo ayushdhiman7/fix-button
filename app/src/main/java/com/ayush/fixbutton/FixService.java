@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,7 +16,8 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
-import android.widget.TextView;
+import android.widget.FrameLayout;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import java.util.List;
@@ -26,7 +28,8 @@ public class FixService extends AccessibilityService {
 
     private WindowManager windows;
     private WindowManager.LayoutParams buttonParams;
-    private TextView button;
+    private FrameLayout button;
+    private ProgressBar loader;
     private boolean attached;
     private boolean busy;
 
@@ -35,11 +38,13 @@ public class FixService extends AccessibilityService {
         windows = (WindowManager) getSystemService(WINDOW_SERVICE);
         int size = (int) (52 * getResources().getDisplayMetrics().density);
 
-        button = new TextView(this);
+        button = new FrameLayout(this);
         button.setContentDescription("Fix my text");
-        button.setTextSize(24);
-        button.setTextColor(Color.WHITE);
-        button.setGravity(Gravity.CENTER);
+        loader = new ProgressBar(this);
+        loader.setIndeterminateTintList(ColorStateList.valueOf(Color.WHITE));
+        loader.setVisibility(View.GONE);
+        int spinner = size * 6 / 10;
+        button.addView(loader, new FrameLayout.LayoutParams(spinner, spinner, Gravity.CENTER));
         button.setVisibility(View.GONE);
 
         GradientDrawable circle = new GradientDrawable();
@@ -110,7 +115,7 @@ public class FixService extends AccessibilityService {
         if (button == null) return;
 
         boolean shouldShow = hasEligibleFocusedField() && isKeyboardVisible();
-        button.setVisibility(shouldShow ? View.VISIBLE : View.GONE);
+        button.setVisibility(shouldShow || busy ? View.VISIBLE : View.GONE);
     }
 
     private boolean hasEligibleFocusedField() {
@@ -172,7 +177,7 @@ public class FixService extends AccessibilityService {
         String original = current.toString();
 
         busy = true;
-        if (button != null) button.setText("…");
+        if (loader != null) loader.setVisibility(View.VISIBLE);
 
         new Thread(() -> {
             try {
@@ -212,7 +217,7 @@ public class FixService extends AccessibilityService {
 
     private void done() {
         busy = false;
-        if (button != null) button.setText("");
+        if (loader != null) loader.setVisibility(View.GONE);
         scheduleVisibilityCheck();
     }
 
