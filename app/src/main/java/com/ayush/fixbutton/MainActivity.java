@@ -1,9 +1,12 @@
 package com.ayush.fixbutton;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.InputType;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -41,8 +44,9 @@ public class MainActivity extends Activity {
         box.addView(heading);
 
         TextView intro = new TextView(this);
-        intro.setText("Correct selected text in other apps without Accessibility access. "
-                + "Select text, tap the selection menu's More option, then choose Fix Button.");
+        intro.setText("Fix Button includes its own keyboard with a correction toolbar. "
+                + "It does not use Android Accessibility. Choose Fix Button as your keyboard "
+                + "to use Fix in apps such as Instagram and Snapchat.");
         intro.setTextSize(14);
         intro.setPadding(0, 0, 0, dp(18));
         box.addView(intro);
@@ -69,7 +73,8 @@ public class MainActivity extends Activity {
 
         TextView modeHelp = new TextView(this);
         modeHelp.setText("Normal keeps your wording. Rewrite improves sentence flow. "
-                + "Flirty makes suitable personal chats more playful without adding new context.");
+                + "Flirty makes suitable personal chats more playful without adding new context. "
+                + "You can also change mode from the keyboard toolbar.");
         modeHelp.setTextSize(13);
         modeHelp.setPadding(0, dp(4), 0, dp(12));
         box.addView(modeHelp);
@@ -93,13 +98,31 @@ public class MainActivity extends Activity {
         });
         box.addView(save);
 
+        Button enableKeyboard = new Button(this);
+        enableKeyboard.setText("Enable Fix Button keyboard");
+        enableKeyboard.setOnClickListener(v ->
+                startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));
+        box.addView(enableKeyboard);
+
+        Button chooseKeyboard = new Button(this);
+        chooseKeyboard.setText("Switch to Fix Button keyboard");
+        chooseKeyboard.setOnClickListener(v -> {
+            InputMethodManager manager =
+                    (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (manager != null) manager.showInputMethodPicker();
+        });
+        box.addView(chooseKeyboard);
+
         TextView usage = new TextView(this);
-        usage.setText("How to use\n1. Select the text you want to correct.\n"
-                + "2. Tap More (⋮) in the text-selection menu.\n"
-                + "3. Choose Fix Button.\n"
-                + "4. The corrected text replaces your selection.\n\n"
-                + "No Accessibility permission or keyboard replacement is needed. "
-                + "Some apps do not expose text-selection actions.");
+        usage.setText("Setup\n1. Save your Gemini API key.\n"
+                + "2. Enable Fix Button keyboard in Android settings.\n"
+                + "3. Choose Fix Button from the keyboard picker.\n"
+                + "4. Open Instagram, Snapchat or another app and type normally.\n"
+                + "5. Tap Fix in the toolbar above the keys.\n\n"
+                + "The keyboard reads the current text only when you tap Fix. "
+                + "Fix is disabled in password fields. Android may show a system warning "
+                + "when enabling a third-party keyboard because keyboards can process "
+                + "the text you type.");
         usage.setTextSize(14);
         usage.setPadding(0, dp(18), 0, 0);
         box.addView(usage);
