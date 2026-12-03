@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_description">Shows a floating button. When you tap it, the text in the current box is sent to Google Gemini and replaced with the corrected text.</string>
+</resources>
