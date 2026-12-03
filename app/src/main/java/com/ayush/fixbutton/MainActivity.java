@@ -5,8 +5,11 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Build;
+import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
 import android.widget.ArrayAdapter;
@@ -38,6 +41,7 @@ public class MainActivity extends Activity {
     private EditText result;
     private Button copyButton;
     private Button shareButton;
+    private Button floatingToggleButton;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -60,6 +64,17 @@ public class MainActivity extends Activity {
         intro.setTextSize(14);
         intro.setPadding(0, dp(6), 0, dp(18));
         box.addView(intro);
+
+        floatingToggleButton = new Button(this);
+        floatingToggleButton.setText("Enable floating Fix Button");
+        floatingToggleButton.setOnClickListener(v -> toggleFloatingButton());
+        box.addView(floatingToggleButton);
+
+        TextView floatingHelp = new TextView(this);
+        floatingHelp.setText("A small, translucent ✦ icon can stay above other apps. Drag it anywhere and tap it to open Fix Button with your copied text. This needs the Android “Display over other apps” permission — not Accessibility.");
+        floatingHelp.setTextSize(12);
+        floatingHelp.setPadding(0, dp(2), 0, dp(10));
+        box.addView(floatingHelp);
 
         TextView inputTitle = sectionTitle("Your message");
         box.addView(inputTitle);
@@ -166,6 +181,48 @@ public class MainActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.addView(box);
         setContentView(scroll);
+        updateFloatingButtonLabel();
+        if (getIntent().getBooleanExtra("open_from_floating", false)) {
+            pasteClipboard();
+            getIntent().removeExtra("open_from_floating");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateFloatingButtonLabel();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.getBooleanExtra("open_from_floating", false)) {
+            pasteClipboard();
+            intent.removeExtra("open_from_floating");
+        }
+        updateFloatingButtonLabel();
+    }
+
+    private void toggleFloatingButton() {
+        if (FloatingBubbleService.isRunning()) {
+            stopService(new Intent(this, FloatingBubbleService.class));
+            updateFloatingButtonLabel();
+            return;
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(permission);
+            Toast.makeText(this, "Allow “Display over other apps”, then return and tap Enable.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent service = new Intent(this, FloatingBubbleService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
+        else startService(service);
+        Toast.makeText(this, "Floating Fix Button enabled", Toast.LENGTH_SHORT).show();
+        updateFloatingButtonLabel();
     }
 
     private void fixText() {
