@@ -1,45 +1,69 @@
 # Fix Button
 
-An AI writing companion for Gboard. Keep using your preferred keyboard while Fix Button corrects English, Roman Hindi (Hinglish), and mixed Hindi-English messages.
+Fix Button is an AI writing companion for **Gboard**. Keep your existing keyboard and use Gemini to correct English, Roman Hindi (Hinglish), and mixed Hindi-English messages.
 
-## Use with Gboard
+## Features
 
-1. Keep Gboard selected as your phone's keyboard. Fix Button does not ask you to switch keyboards.
-2. Type a message in Instagram, Snapchat, WhatsApp, or another app.
-3. Select and copy the message.
-4. Open Fix Button and tap **Paste from clipboard**.
-5. Choose **Normal**, **Rewrite**, or **Flirty**, then tap **Fix my text**.
-6. Tap **Copy result**, return to the original app, and paste the corrected message.
-
-You can also type or edit the message directly inside Fix Button. The app includes a Share action for the corrected result.
-
-### Quick text-selection action
-
-On Android apps that support `ACTION_PROCESS_TEXT`, select text and choose **Fix Button** from the text-selection menu. Android returns the corrected text to the selected field. Some apps, including certain versions or screens in Instagram and Snapchat, may not expose this action; use copy/paste in those apps.
-
-## Modes
-
-- **Normal:** Correct spelling, grammar, punctuation, and Roman-Hindi phonetic typos while preserving the original meaning and tone.
-- **Rewrite:** Make the text more natural and fluent without changing its meaning.
+- **Normal:** Fix spelling, grammar, punctuation, and phonetic Hinglish while preserving the original meaning and tone.
+- **Rewrite:** Make a message sound more natural and fluent without changing its meaning.
 - **Flirty:** Make suitable personal chats more playful and subtly flirty without inventing extra context.
+- **Floating shortcut:** An optional small, translucent, draggable ✦ bubble that opens Fix Button from other apps.
+- **Text-selection action:** An optional Android **Fix Button** action in apps that support `ACTION_PROCESS_TEXT`.
 
-## Floating button
+## Quick start
 
-1. Open Fix Button > Settings, save your Gemini key, then tap **Open Accessibility settings**.
-2. Turn on **Fix Button**. If Android shows **Restricted setting**, allow restricted settings from the app's info page first.
-3. Type in any app and tap the round button to correct the text in the same box.
+1. Install and open Fix Button.
+2. Add your Google Gemini API key and model in Settings, then save.
+3. Keep **Gboard** selected as your default keyboard.
+4. Copy a message from Instagram, Snapchat, WhatsApp, or another app.
+5. Open Fix Button and tap **Paste from clipboard**. You can also type or edit text directly.
+6. Choose **Normal**, **Rewrite**, or **Flirty**, then tap **Fix my text**.
+7. Tap **Copy result** or **Share**, then return to the original app.
 
-The button shows only while a text box is focused and the keyboard is open. Some apps may not allow replacing text. Play Protect may block a direct install; install from a computer with `adb install`.
+## Enable the floating Fix Button
+
+1. Open Fix Button and tap **Enable floating Fix Button**.
+2. Android opens the special app permission screen. Allow **Display over other apps**.
+3. Return to Fix Button and tap **Enable floating Fix Button** again.
+4. A small, translucent, circular ✦ bubble appears above other apps. Drag it wherever it is convenient.
+5. Copy the text you want to correct, then tap the bubble. Fix Button opens and imports the copied text when Android makes it available.
+6. Correct the text, copy the result, and paste it back into the original app.
+
+To hide the bubble, tap **Turn off floating Fix Button** inside the app or use **Turn off** in its ongoing notification.
+
+### Important: what the floating button does (and does not do)
+
+The floating bubble is a **shortcut to the Fix Button app**. It does not inspect another app's screen, read its text fields, or automatically replace text in Instagram, Snapchat, or other apps. Copy the message first, then use Fix Button and paste the corrected result back.
+
+Android may show an ongoing notification while the floating shortcut is enabled. This is expected because Android requires a foreground service for this persistent floating control.
+
+## Text-selection action
+
+On apps that support Android's `ACTION_PROCESS_TEXT`, select text and choose **Fix Button** from the text-selection menu. Availability depends on the app and screen. If Fix Button does not appear in the selection menu, use the copy-and-paste workflow.
 
 ## Permissions and privacy
 
-- Uses an Accessibility service for the floating button. No overlay permission.
-- No custom keyboard / input method service. Gboard remains your active keyboard.
-- The service reads the focused text only when you tap the button, never from password fields.
-- Text is sent to Google Gemini only when you tap **Fix my text**, tap the floating button, or invoke Fix Button from the text-selection action.
-- The Gemini API key is stored locally in app preferences.
+- **Display over other apps:** Used only to show the optional floating shortcut.
+- **Foreground service:** Keeps the user-enabled floating shortcut available and displays its ongoing notification.
+- **Internet:** Sends a correction request to Google Gemini when you explicitly tap **Fix my text** or invoke the text-selection action.
+- **No Accessibility service.**
+- **No custom keyboard / input method service.** Gboard remains your keyboard.
+- The floating bubble does not monitor other apps or capture their screens.
+- Your Gemini API key is stored locally in the app's preferences.
 - Avoid sending passwords, OTPs, banking details, or other sensitive information.
 
 ## Build
 
-Open the project in Android Studio and build the debug APK, or download the `FixButton-apk` artifact from GitHub Actions.
+Open the project in Android Studio and build the debug APK:
+
+```bash
+./gradlew assembleDebug
+```
+
+The APK is generated at:
+
+```
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+You can also download the **FixButton-apk** artifact from the repository's GitHub Actions workflow.
