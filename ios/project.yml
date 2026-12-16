@@ -1,0 +1,46 @@
+name: FixButton
+options:
+  bundleIdPrefix: com.ayush
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  FixButton:
+    type: application
+    platform: iOS
+    sources: [FixButton]
+    dependencies:
+      - target: FixKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ayush.fixbutton.ios
+    info:
+      path: FixButton/Info.plist
+      properties:
+        CFBundleDisplayName: Fix Button
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  FixKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [FixKeyboard]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ayush.fixbutton.ios.keyboard
+    info:
+      path: FixKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Fix Button
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: true
